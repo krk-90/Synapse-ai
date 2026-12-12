@@ -12,7 +12,7 @@ As a result, developers and other curious people can miss potential collaborator
 
 ## The Solution
 
-Synapse AI helps people discover meaningful connections by investigating public and user-authorized activity across GitHub and Reddit.
+Synapse AI helps people discover meaningful connections by investigating public and user-authorized activity across GitHub, dev. tond discord .
 
 A user shares their interests and what they hope to find—such as collaborators, mentors, or relevant communities. Synapse researches related activity across the connected platforms, identifies people and communities with relevant interests or work, and produces a personalized list of recommendations.
 
