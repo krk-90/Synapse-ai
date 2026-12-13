@@ -2,10 +2,10 @@ import { BookOpen, ExternalLink, FolderGit2, MessageSquare, User, Users } from '
 import type { DiscoveredResult } from '../types'
 
 const ENTITY_META = {
-  person: { label: 'Person', icon: User, color: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
-  project: { label: 'Project', icon: FolderGit2, color: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
-  article: { label: 'Article', icon: BookOpen, color: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
-  community: { label: 'Community', icon: Users, color: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
+  person: { label: 'Person', icon: User, color: 'syn-result-person' },
+  project: { label: 'Project', icon: FolderGit2, color: 'syn-result-project' },
+  article: { label: 'Article', icon: BookOpen, color: 'syn-result-article' },
+  community: { label: 'Community', icon: Users, color: 'syn-result-community' },
 } as const
 
 const PLATFORM_LABELS: Record<string, string> = {
@@ -20,7 +20,7 @@ export function ResultCard({ item }: { item: DiscoveredResult }) {
   const scorePct = Math.round(item.relevance_score * 100)
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col justify-between gap-4 hover:border-slate-700 transition">
+    <div className="syn-result-card rounded-xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col justify-between gap-4 hover:border-slate-700 transition">
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">

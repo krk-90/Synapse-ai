@@ -1,12 +1,5 @@
 import { useMemo, useState } from 'react'
-import {
-  AlertTriangle,
-  ArrowLeft,
-  CheckCircle2,
-  GitBranch,
-  Loader2,
-  XCircle,
-} from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CheckCircle2, GitBranch, Loader2, XCircle } from 'lucide-react'
 import type { DiscoveredResult, InvestigationResponse } from '../types'
 import { ResultCard } from './ResultCard'
 
