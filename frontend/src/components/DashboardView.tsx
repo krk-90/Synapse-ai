@@ -1,298 +1,96 @@
 import { useState } from 'react'
-import { Brain, Clock, Plus, Rocket, X } from 'lucide-react'
+import { Activity, ArrowRight, ArrowUpRight, Brain, Clock3, Compass, Github, Hash, Plus, Radar, Sparkles, X } from 'lucide-react'
 import type { InvestigationSummary, MemoryContext, PlatformName } from '../types'
 
 interface DashboardViewProps {
   memory: MemoryContext | null
   investigations: InvestigationSummary[]
   submitting: boolean
-  onStart: (payload: {
-    interests: string[]
-    objective: string
-    platforms: PlatformName[]
-  }) => Promise<void>
+  onStart: (payload: { interests: string[]; objective: string; platforms: PlatformName[] }) => Promise<void>
   onSelectInvestigation: (id: string) => void
 }
 
-const SUGGESTED_INTERESTS = ['Agentic AI', 'AI Security', 'LangGraph', 'FastAPI', 'Open Source']
+const SUGGESTED_INTERESTS = ['Agentic AI', 'AI Security', 'LangGraph', 'Open Source', 'Developer Tools']
+const STATUS: Record<string, string> = { completed: 'done', partial: 'partial', running: 'running', pending: 'queued', failed: 'failed' }
 
-const STATUS_STYLES: Record<string, string> = {
-  completed: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  partial: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  running: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-  pending: 'bg-slate-700 text-slate-300 border-slate-600',
-  failed: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-}
-
-export function DashboardView({
-  memory,
-  investigations,
-  submitting,
-  onStart,
-  onSelectInvestigation,
-}: DashboardViewProps) {
+export function DashboardView({ memory, investigations, submitting, onStart, onSelectInvestigation }: DashboardViewProps) {
   const [interestInput, setInterestInput] = useState('')
   const [interests, setInterests] = useState<string[]>(['Agentic AI', 'AI Security'])
-  const [objective, setObjective] = useState(
-    'Discover active builders, open-source projects, technical authors, and communities to collaborate with.',
-  )
+  const [objective, setObjective] = useState('Find people building agentic AI and security tools, promising open-source projects, and communities worth joining.')
   const [platforms, setPlatforms] = useState<PlatformName[]>(['github', 'devto', 'discord'])
   const [formError, setFormError] = useState<string | null>(null)
 
   const addInterest = (raw: string) => {
     const clean = raw.trim()
     if (!clean) return
-    if (interests.some((i) => i.toLowerCase() === clean.toLowerCase())) {
-      setInterestInput('')
-      return
-    }
-    setInterests((prev) => [...prev, clean].slice(0, 15))
+    if (!interests.some((item) => item.toLowerCase() === clean.toLowerCase())) setInterests((prev) => [...prev, clean].slice(0, 15))
     setInterestInput('')
   }
+  const togglePlatform = (platform: PlatformName) => setPlatforms((prev) => prev.includes(platform) ? prev.filter((item) => item !== platform) : [...prev, platform])
 
-  const removeInterest = (target: string) => {
-    setInterests((prev) => prev.filter((item) => item !== target))
-  }
-
-  const togglePlatform = (p: PlatformName) => {
-    setPlatforms((prev) =>
-      prev.includes(p) ? prev.filter((item) => item !== p) : [...prev, p],
-    )
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setFormError(null)
-    if (interests.length === 0) {
-      setFormError('Add at least one interest before starting.')
-      return
-    }
-    if (platforms.length === 0) {
-      setFormError('Select at least one platform to investigate.')
-      return
-    }
-    if (objective.trim().length < 3) {
-      setFormError('Please enter a discovery objective.')
-      return
-    }
-    try {
-      await onStart({ interests, objective: objective.trim(), platforms })
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Failed to start investigation')
-    }
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault(); setFormError(null)
+    if (!interests.length) { setFormError('Add at least one interest to begin.'); return }
+    if (!platforms.length) { setFormError('Choose at least one discovery source.'); return }
+    if (objective.trim().length < 3) { setFormError('Tell Synapse what you want to discover.'); return }
+    try { await onStart({ interests, objective: objective.trim(), platforms }) }
+    catch (err) { setFormError(err instanceof Error ? err.message : 'Could not start discovery') }
   }
 
   return (
-    <div className="space-y-8">
-      {/* Welcome Banner */}
-      <section className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/50 p-6 sm:p-8">
-        <h2 className="text-2xl font-semibold text-white">
-          Discover people, projects, and communities aligned with your work
-        </h2>
-        <p className="mt-2 text-sm text-slate-300 max-w-3xl">
-          Share your technical interests and what you hope to find. Synapse coordinates specialized A2A research agents across GitHub, DEV.to, and authorized Discord servers, returning evidence-backed recommendations.
-        </p>
-
-        {memory && (memory.prior_interests.length > 0 || memory.past_results_count > 0) && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-indigo-500/20 bg-indigo-500/10 px-4 py-2.5 text-xs text-indigo-200">
-            <Brain className="h-4 w-4 shrink-0 text-indigo-300" />
-            <span className="font-medium">Memory loaded:</span>
-            <span>
-              {memory.past_results_count} past signal(s) remembered
-              {memory.prior_interests.length > 0
-                ? ` · Prior interests: ${memory.prior_interests.slice(0, 4).join(', ')}`
-                : ''}
-            </span>
-          </div>
-        )}
+    <div className="syn-dashboard">
+      <section className="syn-hero">
+        <div className="syn-hero-copy">
+          <div className="syn-eyebrow"><span className="syn-eyebrow-line" /> YOUR INTERESTS, IN ORBIT <span className="syn-eyebrow-line" /></div>
+          <h1>Find your people.<br /><em>Discover what’s next.</em></h1>
+          <p>One idea can connect you to an entire world. Synapse explores the places where people build, share and learn — then brings the most relevant connections to you.</p>
+          <div className="syn-hero-actions"><a href="#discovery" className="syn-primary-link">Start discovering <ArrowRight size={16} /></a><span><span className="syn-dot" /> Three communities. One discovery layer.</span></div>
+        </div>
+        <div className="syn-hero-art" aria-label="Abstract connected interest network">
+          <div className="syn-sun-glow" /><div className="syn-orbit orbit-one" /><div className="syn-orbit orbit-two" /><div className="syn-orbit orbit-three" />
+          <div className="syn-core"><Sparkles size={29} /><span>YOUR<br />INTERESTS</span></div>
+          <div className="syn-float-card float-github"><Github size={15} /><span>GitHub</span><b>Builders</b></div>
+          <div className="syn-float-card float-dev"><Hash size={15} /><span>DEV.to</span><b>Ideas</b></div>
+          <div className="syn-float-card float-discord"><Activity size={15} /><span>Discord</span><b>Communities</b></div>
+          <div className="syn-art-caption">SIGNALS → PEOPLE → POSSIBILITIES</div>
+        </div>
+        <div className="syn-hero-bottom"><span>01 / DISCOVERY ENGINE</span><span>SCROLL TO EXPLORE ↓</span><span>BUILT AROUND YOU</span></div>
       </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* New Investigation Form */}
-        <form
-          onSubmit={handleSubmit}
-          className="lg:col-span-2 rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-5"
-        >
-          <h3 className="text-lg font-semibold text-white">New Discovery Investigation</h3>
+      <section className="syn-intro-strip">
+        <div><span className="syn-section-kicker">THE INTERNET IS BIG.</span><h2>Your next connection<br />shouldn’t be hard to find.</h2></div>
+        <p>Tell us what you’re curious about. Our specialist agents search GitHub, DEV Community and your authorized Discord spaces in parallel — connecting people, projects, articles and communities with evidence behind every match.</p>
+        <div className="syn-strip-mark"><Compass size={27} /><span>Curiosity<br />has a direction.</span></div>
+      </section>
 
-          {/* Interests */}
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-2">
-              Interests & Technologies
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={interestInput}
-                onChange={(e) => setInterestInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault()
-                    addInterest(interestInput)
-                  }
-                }}
-                placeholder="Type an interest (e.g., MCP, Rust, LLM Eval) and press Enter"
-                className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => addInterest(interestInput)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-sm text-slate-200 cursor-pointer"
-              >
-                <Plus className="h-4 w-4" />
-                Add
-              </button>
-            </div>
-
-            {interests.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {interests.map((item) => (
-                  <span
-                    key={item}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-xs font-medium text-indigo-200"
-                  >
-                    {item}
-                    <button
-                      type="button"
-                      onClick={() => removeInterest(item)}
-                      className="text-indigo-300 hover:text-white cursor-pointer"
-                      aria-label={`Remove ${item}`}
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
-              <span>Quick add:</span>
-              {SUGGESTED_INTERESTS.filter(
-                (s) => !interests.some((i) => i.toLowerCase() === s.toLowerCase()),
-              ).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => addInterest(s)}
-                  className="rounded-md border border-slate-800 bg-slate-950 px-2 py-0.5 text-slate-300 hover:border-slate-600 cursor-pointer"
-                >
-                  + {s}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Objective */}
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-2">
-              Discovery Objective
-            </label>
-            <textarea
-              rows={3}
-              value={objective}
-              onChange={(e) => setObjective(e.target.value)}
-              placeholder="What are you looking for? (e.g., collaborators building multi-agent security tools, mentors, active OSS repos)"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none"
-            />
-          </div>
-
-          {/* Platforms */}
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-2">
-              Target Platforms
-            </label>
-            <div className="flex flex-wrap gap-3">
-              {(
-                [
-                  { id: 'github', label: 'GitHub' },
-                  { id: 'devto', label: 'DEV.to' },
-                  { id: 'discord', label: 'Discord (Authorized Server)' },
-                ] as const
-              ).map((p) => {
-                const active = platforms.includes(p.id)
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => togglePlatform(p.id)}
-                    className={`rounded-lg border px-3.5 py-2 text-xs font-medium transition cursor-pointer ${
-                      active
-                        ? 'border-indigo-400 bg-indigo-500/20 text-indigo-200'
-                        : 'border-slate-700 bg-slate-950 text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {formError && (
-            <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
-              {formError}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 disabled:opacity-50 px-5 py-2.5 text-sm font-medium text-white transition cursor-pointer"
-          >
-            <Rocket className="h-4 w-4" />
-            {submitting ? 'Starting Investigation...' : 'Start Investigation'}
-          </button>
-        </form>
-
-        {/* Recent Investigations */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 flex flex-col">
-          <div className="flex items-center gap-2 mb-4">
-            <Clock className="h-4 w-4 text-slate-400" />
-            <h3 className="text-lg font-semibold text-white">Recent Investigations</h3>
-          </div>
-
-          {investigations.length === 0 ? (
-            <p className="text-sm text-slate-400">
-              No investigations yet. Launch your first discovery run on the left.
-            </p>
-          ) : (
-            <div className="space-y-3 overflow-y-auto max-h-[420px] pr-1">
-              {investigations.map((inv) => (
-                <button
-                  key={inv.investigation_id}
-                  type="button"
-                  onClick={() => onSelectInvestigation(inv.investigation_id)}
-                  className="w-full text-left rounded-xl border border-slate-800 bg-slate-950/70 hover:border-slate-600 p-3.5 transition cursor-pointer"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
-                        STATUS_STYLES[inv.status] ?? STATUS_STYLES.pending
-                      }`}
-                    >
-                      {inv.status}
-                    </span>
-                    <span className="text-xs text-slate-400">{inv.result_count} results</span>
-                  </div>
-                  <p className="mt-2 text-sm font-medium text-slate-200 line-clamp-2">
-                    {inv.objective}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {inv.user_interests.slice(0, 3).map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-300"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
+      <section className="syn-workspace" id="discovery">
+        <div className="syn-section-heading"><div><span className="syn-section-kicker">02 / YOUR DISCOVERY BRIEF</span><h2>What are you looking for?</h2></div><span className="syn-private-note"><span className="syn-dot" /> PRIVATE WORKSPACE</span></div>
+        {memory && (memory.prior_interests.length > 0 || memory.past_results_count > 0) && <div className="syn-memory"><Brain size={16} /><span><b>Memory is in the loop.</b> {memory.past_results_count} previous signals remembered{memory.prior_interests.length ? ' · ' + memory.prior_interests.slice(0, 4).join(' / ') : ''}</span></div>}
+        <div className="syn-work-grid">
+          <form className="syn-brief-card" onSubmit={handleSubmit}>
+            <div className="syn-card-heading"><span className="syn-card-index">A</span><div><h3>Shape your search</h3><p>Start with the topics that matter to you.</p></div><Radar size={21} /></div>
+            <label className="syn-field-label" htmlFor="syn-interests">INTERESTS & TECHNOLOGIES</label>
+            <div className="syn-input-row"><input id="syn-interests" value={interestInput} onChange={(e) => setInterestInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addInterest(interestInput) } }} placeholder="Add a topic — e.g. RAG, Rust, AI safety" /><button type="button" onClick={() => addInterest(interestInput)} aria-label="Add interest"><Plus size={17} /></button></div>
+            <div className="syn-tags">{interests.map((item) => <span className="syn-tag" key={item}>{item}<button type="button" onClick={() => setInterests((prev) => prev.filter((value) => value !== item))} aria-label={'Remove ' + item}><X size={12} /></button></span>)}</div>
+            <div className="syn-quick-add"><span>TRY THESE</span>{SUGGESTED_INTERESTS.filter((item) => !interests.some((value) => value.toLowerCase() === item.toLowerCase())).map((item) => <button type="button" key={item} onClick={() => addInterest(item)}>+ {item}</button>)}</div>
+            <div className="syn-field-block"><label className="syn-field-label" htmlFor="syn-objective">WHAT WOULD A GREAT FIND LOOK LIKE?</label><textarea id="syn-objective" rows={3} value={objective} onChange={(e) => setObjective(e.target.value)} placeholder="Mentors, collaborators, open-source projects, technical writing..." /></div>
+            <div className="syn-field-block"><span className="syn-field-label">WHERE SHOULD WE LOOK?</span><div className="syn-platforms">
+              <button type="button" className={platforms.includes('github') ? 'selected' : ''} onClick={() => togglePlatform('github')}><Github size={16} /><span>GitHub</span>{platforms.includes('github') && <span>✓</span>}</button>
+              <button type="button" className={platforms.includes('devto') ? 'selected' : ''} onClick={() => togglePlatform('devto')}><Hash size={16} /><span>DEV.to</span>{platforms.includes('devto') && <span>✓</span>}</button>
+              <button type="button" className={platforms.includes('discord') ? 'selected' : ''} onClick={() => togglePlatform('discord')}><Activity size={16} /><span>Discord</span>{platforms.includes('discord') && <span>✓</span>}</button>
+            </div><p className="syn-helper">Discord search is limited to servers you have authorized.</p></div>
+            {formError && <div className="syn-form-error">{formError}</div>}
+            <button className="syn-submit" type="submit" disabled={submitting}><span>{submitting ? 'Agents are preparing your search…' : 'Launch discovery'}</span><span className="syn-submit-icon"><ArrowUpRight size={18} /></span></button>
+            <p className="syn-form-footnote"><Sparkles size={12} /> A coordinated team of research agents will investigate your brief.</p>
+          </form>
+          <aside className="syn-history-card">
+            <div className="syn-card-heading"><span className="syn-card-index">B</span><div><h3>Your recent journeys</h3><p>Pick up where curiosity left off.</p></div><Clock3 size={20} /></div>
+            {investigations.length === 0 ? <div className="syn-empty-history"><div className="syn-empty-icon"><Compass size={24} /></div><h4>Your story starts here.</h4><p>Once you run a discovery, your past searches and the connections they uncovered will appear here.</p></div> : <div className="syn-history-list">{investigations.map((item) => <button className="syn-history-item" type="button" key={item.investigation_id} onClick={() => onSelectInvestigation(item.investigation_id)}><div className="syn-history-meta"><span className={'syn-status status-' + (STATUS[item.status] || 'queued')}><i />{STATUS[item.status] || item.status}</span><span>{item.result_count} signals</span></div><h4>{item.objective}</h4><div className="syn-history-tags">{item.user_interests.slice(0, 3).map((tag) => <span key={tag}>{tag}</span>)}</div><span className="syn-history-open">OPEN INVESTIGATION <ArrowUpRight size={13} /></span></button>)}</div>}
+            <div className="syn-history-foot"><span><Activity size={13} /> YOUR DISCOVERY HISTORY</span><span>{investigations.length} RUNS</span></div>
+          </aside>
         </div>
-      </div>
+      </section>
+      <section className="syn-bottom-quote"><span>“</span><p>Great things happen when the right minds<br /><em>find each other.</em></p><small>SYNAPSE / THE CONNECTION LAYER</small></section>
     </div>
   )
 }
