@@ -14,8 +14,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -151,6 +151,10 @@ activemq-data/
 
 # Environments
 .env
+.env.txt
+.env.local
+.env.*.local
+!.env.example
 .envrc
 .venv
 env/
@@ -158,6 +162,11 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
 
 # Conda environments
 conda-meta/
